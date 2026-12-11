@@ -1,0 +1,4 @@
+# Resume Bullets — NSE Market Lens
+
+1. **Engineered an end-to-end Indian equities ELT & analytics platform (`NSE Market Lens`)** ingesting **41,635 daily OHLCV rows** across **28 NSE symbols** (27 Nifty 50 stocks + `^NSEI`, Dec 2020–Dec 2026) via `yfinance` into a **Neon PostgreSQL** star schema (`raw → staging → marts`), using SQL window functions, batched `psycopg2.extras.execute_values`, automated `dq_log` quality gates, and a weekday GitHub Actions CI pipeline.
+2. **Built a 6-page dark-theme Streamlit & Plotly analytics app** backed by `@st.cache_data` and independent pandas validation (`16/16` passing `pytest` tests), uncovering that Nifty 50 banking-stock correlation rose from **0.418 to 0.571** during >=5% market drawdowns while a lagged Golden Cross strategy outperformed Buy & Hold in **4/27** equities (**29.2% vs. 74.7%** mean return) despite reducing max drawdown in **17/27** stocks.

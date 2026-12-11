@@ -1,0 +1,71 @@
+{
+  "generated_at_utc": "2026-12-11T18:53:00.240537+00:00",
+  "date_range": {
+    "start": "2020-12-02",
+    "end": "2026-12-08"
+  },
+  "risk_free_rate": 0.07,
+  "universe_equities": 27,
+  "sector_sharpe": {
+    "best_overall": {
+      "sector": "Telecom",
+      "stock_count": 1,
+      "avg_sharpe": 0.9211,
+      "avg_cagr": 0.2793
+    },
+    "best_multi_stock": {
+      "sector": "Automobile",
+      "stock_count": 2,
+      "avg_sharpe": 0.4773,
+      "avg_cagr": 0.2027
+    },
+    "worst": {
+      "sector": "IT",
+      "stock_count": 4,
+      "avg_sharpe": -0.1462,
+      "avg_cagr": 0.0344
+    }
+  },
+  "banking_correlation_regimes": {
+    "tickers": [
+      "AXISBANK.NS",
+      "HDFCBANK.NS",
+      "ICICIBANK.NS",
+      "KOTAKBANK.NS",
+      "SBIN.NS"
+    ],
+    "nifty_drawdown_threshold": -0.05,
+    "drawdown_days": 616,
+    "avg_corr_drawdown": 0.5708,
+    "normal_days": 870,
+    "avg_corr_normal": 0.418
+  },
+  "golden_cross_vs_buy_hold": {
+    "equities_evaluated": 27,
+    "outperformed_total_return_count": 4,
+    "shallower_max_drawdown_count": 17,
+    "mean_strategy_total_return": 0.2923,
+    "mean_buy_hold_total_return": 0.747,
+    "mean_strategy_max_drawdown": -0.3136,
+    "mean_buy_hold_max_drawdown": -0.3464,
+    "mean_time_in_market": 0.6504
+  },
+  "beta_extremes": {
+    "highest": {
+      "ticker": "BAJFINANCE.NS",
+      "sector": "Financials",
+      "beta": 1.301,
+      "annualized_volatility": 0.2935
+    },
+    "lowest": {
+      "ticker": "CIPLA.NS",
+      "sector": "Healthcare",
+      "beta": 0.4075,
+      "annualized_volatility": 0.2281
+    }
+  },
+  "charts": [
+    "docs/images/sector_sharpe.png",
+    "docs/images/golden_cross_vs_buy_hold.png"
+  ]
+}
