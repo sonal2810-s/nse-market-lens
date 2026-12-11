@@ -16,6 +16,7 @@ from app.theme import (
     SECTOR_PALETTE,
     apply_dark_plotly_theme,
     render_chart_caption,
+    render_how_to_read,
     render_page_header,
     render_term_help,
 )
@@ -173,6 +174,13 @@ def render() -> None:
         "Risk & Correlation",
         "Evaluate risk-return efficiency, cross-stock diversification, and historical peak-to-trough drawdowns.",
         badge="Portfolio Analytics",
+    )
+    render_how_to_read(
+        [
+            "**Risk vs Return Scatter**: Stocks in the upper-left delivered higher annualized return per unit of volatility; the dashed line marks the 7% G-sec benchmark.",
+            "**Correlation Heatmap**: Teal cells indicate pairs that move together; darker or red cells provide better diversification.",
+            "**Drawdown Comparison**: Tracks how deeply each stock fell from its running peak; shallower curves recover faster.",
+        ]
     )
 
     h1, h2, h3, h4 = st.columns([1, 1, 1, 3])

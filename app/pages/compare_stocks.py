@@ -14,6 +14,7 @@ from app.theme import (
     format_inr,
     format_pct,
     render_chart_caption,
+    render_how_to_read,
     render_page_header,
     render_term_help,
 )
@@ -166,12 +167,21 @@ def render() -> None:
         "Benchmark multiple NSE stocks on a rebased 100 scale, compare risk-adjusted metrics, and inspect rolling co-movement.",
         badge="Relative Performance",
     )
+    render_how_to_read(
+        [
+            "**Rebased Performance**: Normalizes all selected stocks to 100 on the first day of your chosen horizon so ₹100 growth is directly comparable.",
+            "**Side-by-Side Table**: Compares trailing returns, annualized volatility, Sharpe ratio, beta, and max drawdown across picks.",
+            "**Rolling Correlation**: Shows how tightly two stocks' daily returns moved together over a sliding window (+1 = lockstep, 0 = uncorrelated).",
+        ]
+    )
 
-    t1, t2, t3 = st.columns([1, 1, 4])
+    t1, t2, t3, t4 = st.columns([1, 1, 1, 3])
     with t1:
         render_term_help("Sharpe Ratio")
     with t2:
         render_term_help("Beta")
+    with t3:
+        render_term_help("Max Drawdown")
 
     summary_df = load_performance_summary()
     if summary_df.empty:

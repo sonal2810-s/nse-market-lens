@@ -13,6 +13,7 @@ from app.theme import (
     apply_dark_plotly_theme,
     format_pct,
     render_chart_caption,
+    render_how_to_read,
     render_kpi_card,
     render_page_header,
     render_term_help,
@@ -25,6 +26,13 @@ def render() -> None:
         "Signals & Backtest",
         "Inspect Golden Cross (SMA 50 > SMA 200) trend signals and compare simulated equity curves against buy-and-hold.",
         badge="Systematic Strategy Lab",
+    )
+    render_how_to_read(
+        [
+            "**Crossover Chart**: Green ▲ markers show Golden Cross entries (SMA 50 crossing above SMA 200); red ▼ markers show Death Cross exits to cash.",
+            "**Equity Curve**: Simulates ₹100 invested under the 1-day lagged crossover rule versus holding continuously (`Buy & Hold`).",
+            "**Limitations**: Review the warning box below the charts before interpreting returns — transaction costs, slippage, and survivorship bias are not modeled.",
+        ]
     )
 
     summaries = load_backtest_summaries()

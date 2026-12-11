@@ -14,6 +14,7 @@ from app.theme import (
     format_inr,
     format_pct,
     render_chart_caption,
+    render_how_to_read,
     render_kpi_card,
     render_page_header,
     render_term_help,
@@ -192,6 +193,13 @@ def render() -> None:
         "Inspect price action, moving averages, volume surges, RSI momentum, and full-period risk metrics.",
         badge="Technical & Risk Profile",
     )
+    render_how_to_read(
+        [
+            "**Key Metrics**: Full-history annualized return, volatility, Sharpe ratio (above 7% Rf), beta vs Nifty 50, and worst historical drawdown.",
+            "**Price & SMAs**: Toggle Candlestick vs Line and overlay 20/50/200-day moving averages to spot trend direction.",
+            "**Volume & RSI (14)**: Volume bars are green on up-days and red on down-days; RSI above 70 signals overbought and below 30 signals oversold.",
+        ]
+    )
 
     summary_df = load_performance_summary()
     if summary_df.empty:
@@ -225,44 +233,46 @@ def render() -> None:
     with st.spinner(f"Loading {selected_ticker} time series..."):
         ts_df = load_price_and_metrics(selected_ticker)
 
-    # Metrics Panel with plain-English ⓘ glossary popovers
+    # Metrics Panel in a 2x3 grid so KPIs stay readable on laptop and narrow screens
     st.subheader("Key Metrics")
-    m1, m2, m3, m4, m5, m6 = st.columns(6)
-    with m1:
+    r1_1, r1_2, r1_3 = st.columns(3)
+    with r1_1:
         render_kpi_card(
             "Latest Close",
             format_inr(meta["latest_close"]),
             delta_text=format_pct(meta["daily_change_pct"]),
             delta_val=meta["daily_change_pct"],
         )
-    with m2:
+    with r1_2:
         render_kpi_card(
             "Ann. Return",
             format_pct(meta["annualized_return"]),
             delta_text=f"1Y: {format_pct(meta['return_1y'])}",
             delta_val=meta["annualized_return"],
         )
-    with m3:
+    with r1_3:
         render_kpi_card(
             "Ann. Volatility",
             format_pct(meta["annualized_volatility"], show_sign=False),
             sub_muted="Annualized σ",
         )
-    with m4:
+
+    r2_1, r2_2, r2_3 = st.columns(3)
+    with r2_1:
         sharpe_txt = f"{meta['sharpe_ratio']:.2f}" if pd.notna(meta["sharpe_ratio"]) else "N/A"
         render_kpi_card(
             "Sharpe Ratio",
             sharpe_txt,
             sub_muted=f"Rf = {meta['risk_free_rate'] * 100:.1f}%",
         )
-    with m5:
+    with r2_2:
         beta_txt = f"{meta['beta_vs_nifty']:.2f}" if pd.notna(meta["beta_vs_nifty"]) else "N/A"
         render_kpi_card(
             "Beta vs Nifty",
             beta_txt,
             sub_muted="Market sensitivity",
         )
-    with m6:
+    with r2_3:
         render_kpi_card(
             "Max Drawdown",
             format_pct(meta["max_drawdown"]),

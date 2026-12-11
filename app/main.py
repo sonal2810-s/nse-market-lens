@@ -65,6 +65,15 @@ def _render_sidebar_controls() -> None:
             latest_dt = summary_df["latest_date"].max()
             st.caption(f"Universe: {len(summary_df) - 1} NSE stocks + Nifty 50\nLatest trading day: {latest_dt:%d %b %Y}")
 
+        with st.expander("About & Disclaimer", expanded=False):
+            st.markdown(
+                "**NSE Market Lens** tracks 27 Nifty 50 equities and `^NSEI` using an incremental "
+                "`yfinance` → PostgreSQL (raw → staging → marts) → SQL + pandas pipeline.\n\n"
+                "- **Risk-free rate**: Fixed at `7.0%` (`RISK_FREE_RATE=0.07`) to approximate the 10Y Indian G-sec yield.\n"
+                "- **Data source**: `yfinance` (unofficial Yahoo Finance wrapper; portfolio/educational use only).\n"
+                "- **Disclaimer**: Educational project. **Not investment advice.**"
+            )
+
 
 def main() -> None:
     """Configure Streamlit app, theme, database guard, and multi-page navigation."""

@@ -22,9 +22,11 @@ from app.theme import (
     format_inr,
     format_pct,
     render_chart_caption,
+    render_how_to_read,
     render_kpi_card,
     render_page_header,
     render_sparkline_figure,
+    render_term_help,
 )
 from ingestion.config import BENCHMARK_TICKER
 
@@ -187,6 +189,17 @@ def render() -> None:
         "Pulse of the Nifty 50 index, top daily movers, and sector rotation across tracked NSE blue-chips.",
         badge="Live PostgreSQL Marts",
     )
+    render_how_to_read(
+        [
+            "**Hero KPI Strip**: Shows the latest Nifty 50 (`^NSEI`) closing level, daily % move, 1M and 1Y trailing returns, and sparklines.",
+            "**Nifty 50 Trend**: Use the `1M / 6M / 1Y / 5Y / Max` pills to zoom without reloading the page.",
+            "**Top Gainers & Losers**: Ranked by the latest trading day's percentage return (green ▲ = gain, red ▼ = loss).",
+            "**Sector Performance Heatmap**: Tile size reflects recent volume; color shifts from red (loss) to green (gain) over the selected period.",
+        ]
+    )
+    h1, h2 = st.columns([1, 5])
+    with h1:
+        render_term_help("CAGR")
 
     with st.spinner("Loading market summary..."):
         summary_df = load_performance_summary()

@@ -311,6 +311,16 @@ def inject_global_css() -> None:
             border-bottom-color: #14B8A6 !important;
         }
 
+        @media (max-width: 1024px) {
+            div[data-testid="stHorizontalBlock"] {
+                flex-wrap: wrap !important;
+            }
+            div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+                min-width: 210px !important;
+                flex: 1 1 210px !important;
+            }
+        }
+
         @media (max-width: 768px) {
             .block-container {
                 padding-left: 0.9rem;
@@ -318,6 +328,13 @@ def inject_global_css() -> None:
             }
             .glass-card {
                 padding: 0.85rem 0.95rem;
+            }
+            .mover-company {
+                max-width: 44vw;
+            }
+            div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+                min-width: 100% !important;
+                flex: 1 1 100% !important;
             }
         }
         </style>
@@ -433,6 +450,12 @@ def render_term_help(term: str) -> None:
         return
     with st.popover(f"ⓘ {term}"):
         st.markdown(f"**{term}** — {explanation}")
+
+
+def render_how_to_read(points: list[str]) -> None:
+    """Render a consistent collapsible 'How to read this' guide for each page."""
+    with st.expander("How to read this", expanded=False):
+        st.markdown("\n".join(f"- {point}" for point in points))
 
 
 def apply_dark_plotly_theme(fig: go.Figure, height: int = 420, title: str | None = None) -> go.Figure:

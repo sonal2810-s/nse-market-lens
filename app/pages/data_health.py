@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from app.data_access import load_data_health
-from app.theme import render_kpi_card, render_page_header
+from app.theme import render_how_to_read, render_kpi_card, render_page_header
 
 
 def _status_badge_html(status: str) -> str:
@@ -28,6 +28,13 @@ def render() -> None:
         "Data Health & Quality",
         "Audit latest ingestion runs, raw database coverage, and automated data quality checks.",
         badge="Pipeline Observability",
+    )
+    render_how_to_read(
+        [
+            "**Top KPIs**: Confirm when the pipeline last ran, how many tickers succeeded, and the total date range in `raw.raw_prices`.",
+            "**Data Quality Checks**: `PASS` means zero violations; `WARN` flags extreme >20% single-day moves for review; `FAIL` blocks CI runs.",
+            "**Recent Ingestion Runs**: Audit log of daily incremental loads (`0 rows` on market holidays or weekends is normal).",
+        ]
     )
 
     with st.spinner("Fetching pipeline telemetry from PostgreSQL..."):
