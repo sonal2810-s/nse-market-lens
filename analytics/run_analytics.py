@@ -7,6 +7,7 @@ import sys
 from datetime import timedelta
 
 import pandas as pd
+from psycopg2.extras import execute_values
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
@@ -260,13 +261,18 @@ def compute_and_store_analytics(engine: Engine, risk_free_rate: float) -> dict[s
         )
 
         if corr_rows:
-            conn.execute(
-                text("""
-                    INSERT INTO marts.stock_correlation_matrix (ticker_a, ticker_b, correlation, observations)
-                    VALUES (:ticker_a, :ticker_b, :correlation, :observations)
-                """),
-                corr_rows,
+            corr_tuples = [
+                (r["ticker_a"], r["ticker_b"], r["correlation"], r["observations"])
+                for r in corr_rows
+            ]
+            raw_cur = conn.connection.cursor()
+            execute_values(
+                raw_cur,
+                "INSERT INTO marts.stock_correlation_matrix (ticker_a, ticker_b, correlation, observations) VALUES %s",
+                corr_tuples,
+                page_size=1000,
             )
+            raw_cur.close()
 
         if not sector_df.empty:
             conn.execute(
@@ -319,18 +325,33 @@ def compute_and_store_analytics(engine: Engine, risk_free_rate: float) -> dict[s
             )
 
         if not all_curves_df.empty:
-            curve_records = all_curves_df.to_dict(orient="records")
-            insert_curve = text("""
+            curve_tuples = [
+                (
+                    row.ticker,
+                    row.trade_date,
+                    float(row.close),
+                    None if pd.isna(row.sma_50) else float(row.sma_50),
+                    None if pd.isna(row.sma_200) else float(row.sma_200),
+                    int(row.position),
+                    None if pd.isna(row.signal_event) else str(row.signal_event),
+                    float(row.strategy_equity),
+                    float(row.buy_hold_equity),
+                )
+                for row in all_curves_df.itertuples(index=False)
+            ]
+            raw_cur = conn.connection.cursor()
+            execute_values(
+                raw_cur,
+                """
                 INSERT INTO marts.golden_cross_equity_curve (
                     ticker, trade_date, close, sma_50, sma_200,
                     position, signal_event, strategy_equity, buy_hold_equity
-                ) VALUES (
-                    :ticker, :trade_date, :close, :sma_50, :sma_200,
-                    :position, :signal_event, :strategy_equity, :buy_hold_equity
-                )
-            """)
-            for i in range(0, len(curve_records), 3000):
-                conn.execute(insert_curve, curve_records[i : i + 3000])
+                ) VALUES %s
+                """,
+                curve_tuples,
+                page_size=3000,
+            )
+            raw_cur.close()
 
     return {
         "stocks_summarized": len(summary_rows),
@@ -345,7 +366,7 @@ def run_analytics(settings: Settings | None = None) -> dict[str, int]:
     """Ensure analytics mart tables exist and compute all Milestone 3 analytics."""
     cfg = settings or get_settings()
     configure_logging(cfg.log_level)
-    engine = create_db_engine(cfg)
+    engine = create_db_engine(cfg, direct=True)
 
     sql_path = PROJECT_ROOT / "sql" / "05_analytics_marts.sql"
     run_sql_file(engine, sql_path)

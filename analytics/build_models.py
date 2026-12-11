@@ -6,6 +6,7 @@ import logging
 import sys
 
 import pandas as pd
+from psycopg2.extras import execute_values
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
@@ -80,17 +81,17 @@ def backfill_rsi_and_drawdown(engine: Engine, chunk_size: int = 2000) -> int:
         .apply(compute_drawdown)
     )
 
-    records = [
-        {
-            "stock_key": int(row.stock_key),
-            "date_key": int(row.date_key),
-            "rsi_14": None if pd.isna(row.rsi_14) else float(row.rsi_14),
-            "drawdown": None if pd.isna(row.drawdown) else float(row.drawdown),
-        }
+    rows_tuples = [
+        (
+            int(row.stock_key),
+            int(row.date_key),
+            None if pd.isna(row.rsi_14) else float(row.rsi_14),
+            None if pd.isna(row.drawdown) else float(row.drawdown),
+        )
         for row in df.itertuples(index=False)
     ]
 
-    # Fast batch update using a temporary staging table inside a single transaction
+    # Fast batch update using execute_values into a temp table inside a single transaction
     with engine.begin() as conn:
         conn.exec_driver_sql("""
             CREATE TEMP TABLE tmp_metrics_backfill (
@@ -100,12 +101,14 @@ def backfill_rsi_and_drawdown(engine: Engine, chunk_size: int = 2000) -> int:
                 drawdown DOUBLE PRECISION
             ) ON COMMIT DROP
         """)
-        insert_tmp = text("""
-            INSERT INTO tmp_metrics_backfill (stock_key, date_key, rsi_14, drawdown)
-            VALUES (:stock_key, :date_key, :rsi_14, :drawdown)
-        """)
-        for i in range(0, len(records), chunk_size):
-            conn.execute(insert_tmp, records[i : i + chunk_size])
+        raw_cur = conn.connection.cursor()
+        execute_values(
+            raw_cur,
+            "INSERT INTO tmp_metrics_backfill (stock_key, date_key, rsi_14, drawdown) VALUES %s",
+            rows_tuples,
+            page_size=chunk_size,
+        )
+        raw_cur.close()
 
         conn.exec_driver_sql("""
             UPDATE marts.fact_daily_metrics AS fdm
@@ -116,14 +119,14 @@ def backfill_rsi_and_drawdown(engine: Engine, chunk_size: int = 2000) -> int:
               AND fdm.date_key = tmp.date_key
         """)
 
-    return len(records)
+    return len(rows_tuples)
 
 
 def build_models(settings: Settings | None = None) -> dict[str, int]:
     """Run SQL staging + marts build and pandas RSI/drawdown backfill."""
     cfg = settings or get_settings()
     configure_logging(cfg.log_level)
-    engine = create_db_engine(cfg)
+    engine = create_db_engine(cfg, direct=True)
 
     sql_dir = PROJECT_ROOT / "sql"
     logger.info("Applying staging view (02_staging.sql)...")

@@ -256,7 +256,7 @@ def run_ingestion(settings: Settings | None = None) -> dict[str, Any]:
     cfg = settings or get_settings()
     configure_logging(cfg.log_level)
 
-    engine = create_db_engine(cfg)
+    engine = create_db_engine(cfg, direct=True)
     raw_sql_path: Path = PROJECT_ROOT / "sql" / "01_raw.sql"
     run_sql_file(engine, raw_sql_path)
 
@@ -353,4 +353,8 @@ def run_ingestion(settings: Settings | None = None) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    run_ingestion()
+    result = run_ingestion()
+    has_dq_fail = any(r.status == "FAIL" for r in result["dq_results"])
+    if result["status"] == "FAILED" or has_dq_fail:
+        logger.error("Exiting with status 1 due to ingestion failure or DQ FAIL.")
+        sys.exit(1)

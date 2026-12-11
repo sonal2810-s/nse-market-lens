@@ -5,12 +5,55 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import quote_plus
+from urllib.parse import parse_qs, quote_plus, urlencode, urlparse, urlunparse
 
 from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
+
+
+def _get_config_value(key: str, default: str = "") -> str:
+    """Read a config value from Streamlit secrets (if available), then environment variables."""
+    try:
+        import streamlit as st  # noqa: PLC0415
+
+        if key in st.secrets:
+            val = st.secrets[key]
+            return str(val).strip()
+    except Exception:  # noqa: BLE001
+        pass
+    return os.getenv(key, default).strip()
+
+
+def normalize_postgres_url(url: str, require_ssl_for_remote: bool = True) -> str:
+    """Normalize a Postgres URL for SQLAlchemy+psycopg2 and enforce sslmode=require on remote hosts."""
+    if not url:
+        return url
+    parsed = urlparse(url)
+    scheme = parsed.scheme
+    if scheme in {"postgres", "postgresql"}:
+        scheme = "postgresql+psycopg2"
+
+    query = parse_qs(parsed.query, keep_blank_values=True)
+    host = (parsed.hostname or "").lower()
+    is_local = host in {"localhost", "127.0.0.1", "::1", ""}
+    if require_ssl_for_remote and not is_local and "sslmode" not in query:
+        query["sslmode"] = ["require"]
+
+    new_query = urlencode(query, doseq=True)
+    return urlunparse(parsed._replace(scheme=scheme, query=new_query))
+
+
+def redact_database_url(url: str) -> str:
+    """Return a log-safe database URL with password masked."""
+    if not url:
+        return ""
+    parsed = urlparse(url)
+    if parsed.password is None:
+        return url
+    netloc = parsed.netloc.replace(f":{parsed.password}@", ":***@")
+    return urlunparse(parsed._replace(netloc=netloc))
 
 
 @dataclass(frozen=True)
@@ -68,7 +111,7 @@ STOCK_UNIVERSE: tuple[StockMeta, ...] = (
 
 @dataclass(frozen=True)
 class Settings:
-    """Application settings loaded from environment variables."""
+    """Application settings loaded from Streamlit secrets or environment variables."""
 
     postgres_host: str
     postgres_port: int
@@ -76,6 +119,7 @@ class Settings:
     postgres_user: str
     postgres_password: str
     database_url: str
+    direct_database_url: str
     history_years: int
     risk_free_rate: float
     ingest_max_retries: int
@@ -84,21 +128,23 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
-        """Build settings from environment variables with safe local defaults."""
-        host = os.getenv("POSTGRES_HOST", "localhost")
-        port = int(os.getenv("POSTGRES_PORT", "5432"))
-        db = os.getenv("POSTGRES_DB", "nse_market_lens")
-        user = os.getenv("POSTGRES_USER", "nse_user")
-        password = os.getenv("POSTGRES_PASSWORD", "")
+        """Build settings from st.secrets / .env with local Postgres fallback."""
+        host = _get_config_value("POSTGRES_HOST", "localhost") or "localhost"
+        port = int(_get_config_value("POSTGRES_PORT", "5432") or "5432")
+        db = _get_config_value("POSTGRES_DB", "nse_market_lens") or "nse_market_lens"
+        user = _get_config_value("POSTGRES_USER", "nse_user") or "nse_user"
+        password = _get_config_value("POSTGRES_PASSWORD", "")
 
-        explicit_url = os.getenv("DATABASE_URL", "").strip()
-        if explicit_url:
-            db_url = explicit_url
-        else:
-            db_url = (
-                f"postgresql+psycopg2://{quote_plus(user)}:{quote_plus(password)}"
-                f"@{host}:{port}/{db}"
-            )
+        local_url = (
+            f"postgresql+psycopg2://{quote_plus(user)}:{quote_plus(password)}"
+            f"@{host}:{port}/{db}"
+        )
+
+        pooled_raw = _get_config_value("DATABASE_URL", "")
+        direct_raw = _get_config_value("DATABASE_URL_UNPOOLED", "")
+
+        pooled_url = normalize_postgres_url(pooled_raw or direct_raw or local_url)
+        direct_url = normalize_postgres_url(direct_raw or pooled_raw or local_url)
 
         return cls(
             postgres_host=host,
@@ -106,12 +152,14 @@ class Settings:
             postgres_db=db,
             postgres_user=user,
             postgres_password=password,
-            database_url=db_url,
-            history_years=int(os.getenv("HISTORY_YEARS", "6")),
-            risk_free_rate=float(os.getenv("RISK_FREE_RATE", "0.07")),
-            ingest_max_retries=int(os.getenv("INGEST_MAX_RETRIES", "3")),
-            ingest_retry_base_seconds=float(os.getenv("INGEST_RETRY_BASE_SECONDS", "2.0")),
-            log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
+            database_url=pooled_url,
+            direct_database_url=direct_url,
+            history_years=int(_get_config_value("HISTORY_YEARS", "6") or "6"),
+            # TODO: Replace static 0.07 default with live 10-year Indian G-sec yield feed when available.
+            risk_free_rate=float(_get_config_value("RISK_FREE_RATE", "0.07") or "0.07"),
+            ingest_max_retries=int(_get_config_value("INGEST_MAX_RETRIES", "3") or "3"),
+            ingest_retry_base_seconds=float(_get_config_value("INGEST_RETRY_BASE_SECONDS", "2.0") or "2.0"),
+            log_level=(_get_config_value("LOG_LEVEL", "INFO") or "INFO").upper(),
         )
 
 

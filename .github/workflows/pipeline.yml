@@ -1,0 +1,48 @@
+name: NSE Market Lens Daily Pipeline
+
+on:
+  schedule:
+    # 10:30 UTC = 16:00 IST (Mon-Fri, after NSE 15:30 IST close)
+    - cron: "30 10 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      RISK_FREE_RATE: "0.07"
+      HISTORY_YEARS: "6"
+      INGEST_MAX_RETRIES: "3"
+      INGEST_RETRY_BASE_SECONDS: "2.0"
+      LOG_LEVEL: "INFO"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Ensure database schemas exist
+        run: python scripts/apply_sql.py --up-to 5
+
+      - name: Run incremental ingestion and DQ checks
+        run: python -m ingestion.ingest
+
+      - name: Build SQL star schema and backfill RSI/drawdown
+        run: python -m analytics.build_models
+
+      - name: Compute analytics marts and backtests
+        run: python -m analytics.run_analytics
