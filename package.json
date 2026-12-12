@@ -1,4 +1,13 @@
 {
+  "name": "nse-market-lens",
+  "private": true,
+  "scripts": {
+    "dev": ".\\.venv\\Scripts\\python.exe -m streamlit run app/main.py",
+    "ingest": ".\\.venv\\Scripts\\python.exe -m ingestion.ingest",
+    "pipeline": ".\\.venv\\Scripts\\python.exe -m ingestion.ingest && .\\.venv\\Scripts\\python.exe -m analytics.build_models && .\\.venv\\Scripts\\python.exe -m analytics.run_analytics",
+    "validate": ".\\.venv\\Scripts\\python.exe -m analytics.validate",
+    "test": ".\\.venv\\Scripts\\python.exe -m pytest -v"
+  },
   "dependencies": {
     "@neon/config": "^1.14.18",
     "@neon/env": "^2.1.21"
