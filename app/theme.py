@@ -81,8 +81,8 @@ def inject_global_css() -> None:
                 radial-gradient(circle at 50% 95%, rgba(0, 229, 255, 0.06) 0%, transparent 40%);
         }
 
-        /* Hide Streamlit chrome cleanly while keeping narrow-screen sidebar toggle usable */
-        #MainMenu, footer, .stDeployButton, [data-testid="stToolbar"] {
+        /* Hide only MainMenu, footer, and deploy button; keep header & sidebar controls visible */
+        #MainMenu, footer, .stDeployButton {
             visibility: hidden;
             height: 0;
         }
@@ -90,11 +90,27 @@ def inject_global_css() -> None:
             background: transparent;
         }
 
-        /* Sidebar styling */
+        /* Sidebar and expand/collapse controls */
         [data-testid="stSidebar"] {
-            background: rgba(11, 15, 26, 0.88);
+            background: rgba(11, 15, 26, 0.92);
             backdrop-filter: blur(16px);
-            border-right: 1px solid rgba(148, 163, 184, 0.12);
+            border-right: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        [data-testid="stSidebarCollapsedControl"],
+        [data-testid="collapsedControl"],
+        [data-testid="stExpandSidebarButton"] {
+            visibility: visible !important;
+            opacity: 1 !important;
+            color: #F1F5F9 !important;
+            background: rgba(17, 24, 39, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 10px;
+        }
+        [data-testid="stSidebarCollapsedControl"] svg,
+        [data-testid="collapsedControl"] svg,
+        [data-testid="stExpandSidebarButton"] svg {
+            fill: #F1F5F9 !important;
+            color: #F1F5F9 !important;
         }
 
         /* Main container spacing */

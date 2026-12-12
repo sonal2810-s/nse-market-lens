@@ -24,8 +24,8 @@ from app.pages import (
 from app.theme import inject_global_css, render_footer
 
 
-def _render_sidebar_controls() -> None:
-    """Render sidebar brand identity and persistent global sector cross-filter."""
+def _render_sidebar_controls(db_ok: bool) -> None:
+    """Render sidebar brand identity, sector cross-filter, and About/Disclaimer unconditionally."""
     with st.sidebar:
         st.markdown(
             """
@@ -43,9 +43,9 @@ def _render_sidebar_controls() -> None:
         )
         st.divider()
 
-        summary_df = load_performance_summary()
+        summary_df = load_performance_summary() if db_ok else None
         sectors = ["All Sectors"]
-        if not summary_df.empty:
+        if summary_df is not None and not summary_df.empty:
             eq_sectors = sorted(summary_df.loc[~summary_df["is_benchmark"], "sector"].unique().tolist())
             sectors.extend(eq_sectors)
 
@@ -61,9 +61,11 @@ def _render_sidebar_controls() -> None:
             help="Narrows stock selectors, movers, and risk views across pages.",
         )
 
-        if not summary_df.empty:
+        if summary_df is not None and not summary_df.empty:
             latest_dt = summary_df["latest_date"].max()
             st.caption(f"Universe: {len(summary_df) - 1} NSE stocks + Nifty 50\nLatest trading day: {latest_dt:%d %b %Y}")
+        else:
+            st.caption("Universe: 27 NSE stocks + Nifty 50")
 
         with st.expander("About & Disclaimer", expanded=False):
             st.markdown(
@@ -85,18 +87,6 @@ def main() -> None:
     )
     inject_global_css()
 
-    ok, msg = check_database_health()
-    if not ok:
-        st.error(f"**PostgreSQL Marts Unavailable** — {msg}")
-        st.info(
-            "Make sure PostgreSQL is running and run the pipeline:\n\n"
-            "```powershell\n.\\scripts\\run.ps1 pipeline\n```"
-        )
-        render_footer()
-        return
-
-    _render_sidebar_controls()
-
     pages = [
         st.Page(market_overview.render, title="Market Overview", icon="🌐", default=True, url_path="overview"),
         st.Page(stock_deep_dive.render, title="Stock Deep-Dive", icon="🕯️", url_path="stock-deep-dive"),
@@ -106,8 +96,20 @@ def main() -> None:
         st.Page(data_health.render, title="Data Health", icon="🩺", url_path="data-health"),
     ]
     pg = st.navigation(pages)
-    pg.run()
 
+    ok, msg = check_database_health()
+    _render_sidebar_controls(db_ok=ok)
+
+    if not ok:
+        st.error(f"**PostgreSQL Marts Unavailable** — {msg}")
+        st.info(
+            "Check your `DATABASE_URL` secret / `.env` or run the pipeline:\n\n"
+            "```powershell\n.\\scripts\\run.ps1 pipeline\n```"
+        )
+        render_footer()
+        return
+
+    pg.run()
     render_footer()
 
 
