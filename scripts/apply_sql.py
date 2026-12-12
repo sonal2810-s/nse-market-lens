@@ -27,10 +27,11 @@ SQL_FILES_ORDER = (
     "03_marts_schema.sql",
     "04_marts_load.sql",
     "05_analytics_marts.sql",
+    "06_powerbi_views.sql",
 )
 
 
-def apply_sql_scripts(database_url: str | None = None, up_to: int = 5) -> list[str]:
+def apply_sql_scripts(database_url: str | None = None, up_to: int = 6) -> list[str]:
     """Execute SQL files 01..up_to against the target database using a direct connection."""
     cfg = get_settings()
     target_url = database_url or cfg.direct_database_url
@@ -64,9 +65,9 @@ def main() -> None:
     parser.add_argument(
         "--up-to",
         type=int,
-        default=5,
-        choices=[1, 2, 3, 4, 5],
-        help="Apply numbered scripts up to this step (default: 5).",
+        default=6,
+        choices=[1, 2, 3, 4, 5, 6],
+        help="Apply numbered scripts up to this step (default: 6).",
     )
     args = parser.parse_args()
     apply_sql_scripts(database_url=args.database_url, up_to=args.up_to)

@@ -1,0 +1,43 @@
+-- Power BI DAX Measures for NSE Market Lens (bi.* views)
+
+Latest Close (INR) =
+MAX('bi vw_stock_summary'[latest_close])
+
+Avg Daily Return % =
+AVERAGE('bi vw_fact_daily_equity'[daily_return])
+
+Avg Annualized Return % =
+AVERAGE('bi vw_stock_summary'[annualized_return])
+
+Avg Annualized Volatility % =
+AVERAGE('bi vw_stock_summary'[annualized_volatility])
+
+Avg Sharpe Ratio =
+AVERAGE('bi vw_stock_summary'[sharpe_ratio])
+
+Worst Max Drawdown % =
+MIN('bi vw_stock_summary'[max_drawdown])
+
+Avg Beta vs Nifty =
+AVERAGE('bi vw_stock_summary'[beta_vs_nifty])
+
+Golden Cross Return % =
+AVERAGE('bi vw_golden_cross_backtest'[strategy_total_return])
+
+Buy and Hold Return % =
+AVERAGE('bi vw_golden_cross_backtest'[buy_hold_total_return])
+
+Strategy Alpha vs B&H % =
+[Golden Cross Return %] - [Buy and Hold Return %]
+
+DQ Pass Count =
+CALCULATE(
+    COUNTROWS('bi vw_dq_latest'),
+    'bi vw_dq_latest'[check_status] = "PASS"
+)
+
+DQ Fail Count =
+CALCULATE(
+    COUNTROWS('bi vw_dq_latest'),
+    'bi vw_dq_latest'[check_status] = "FAIL"
+)

@@ -1,0 +1,57 @@
+{
+  "name": "NSE Market Lens Dark",
+  "dataColors": [
+    "#14B8A6",
+    "#8B5CF6",
+    "#00E5FF",
+    "#22C55E",
+    "#F59E0B",
+    "#EF4444",
+    "#3B82F6",
+    "#EC4899"
+  ],
+  "background": "#0B0F1A",
+  "foreground": "#F1F5F9",
+  "tableAccent": "#14B8A6",
+  "good": "#22C55E",
+  "neutral": "#94A3B8",
+  "bad": "#EF4444",
+  "maximum": "#22C55E",
+  "center": "#1E293B",
+  "minimum": "#EF4444",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#111827" } },
+            "transparency": 12
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#1E293B" } },
+            "radius": 12
+          }
+        ],
+        "title": [
+          {
+            "fontColor": { "solid": { "color": "#F1F5F9" } },
+            "fontFamily": "Segoe UI"
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#0B0F1A" } },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}
