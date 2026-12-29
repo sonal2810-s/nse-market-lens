@@ -48,7 +48,6 @@ def _scatter_and_heatmap_fragment(summary_df: pd.DataFrame, corr_df: pd.DataFram
         y="ret_pct",
         size="bubble_size",
         color="sector",
-        text="short_ticker",
         color_discrete_sequence=SECTOR_PALETTE,
         custom_data=[
             "ticker",
@@ -61,8 +60,7 @@ def _scatter_and_heatmap_fragment(summary_df: pd.DataFrame, corr_df: pd.DataFram
         size_max=34,
     )
     fig_scatter.update_traces(
-        textposition="top center",
-        textfont=dict(family="JetBrains Mono, monospace", size=10, color="#E2E8F0"),
+        mode="markers",
         marker=dict(line=dict(width=1.2, color="rgba(255,255,255,0.35)"), opacity=0.88),
         hovertemplate=(
             "<b>%{customdata[0]}</b> — %{customdata[1]}<br>"

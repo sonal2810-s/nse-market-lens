@@ -93,7 +93,24 @@ def _nifty_trend_fragment(nifty_df: pd.DataFrame) -> None:
     line_color = COLORS["teal"] if is_up else COLORS["loss"]
     fill_rgba = "rgba(20, 184, 166, 0.14)" if is_up else "rgba(239, 68, 68, 0.14)"
 
+    y_min = float(filtered["close"].min())
+    y_max = float(filtered["close"].max())
+    pad = max((y_max - y_min) * 0.08, y_max * 0.005)
+    y_low = y_min - pad
+    y_high = y_max + pad
+
     fig = go.Figure()
+    # Baseline trace at y_low so fill stays inside zoomed Y-axis without pulling axis to 0
+    fig.add_trace(
+        go.Scatter(
+            x=filtered["trade_date"],
+            y=[y_low] * len(filtered),
+            mode="lines",
+            line=dict(width=0),
+            hoverinfo="skip",
+            showlegend=False,
+        )
+    )
     # Soft glow underlay
     fig.add_trace(
         go.Scatter(
@@ -112,13 +129,13 @@ def _nifty_trend_fragment(nifty_df: pd.DataFrame) -> None:
             name="Nifty 50",
             mode="lines",
             line=dict(color=line_color, width=2.4),
-            fill="tozeroy",
+            fill="tonexty",
             fillcolor=fill_rgba,
             hovertemplate="<b>%{x|%d %b %Y}</b><br>Close: %{y:,.2f}<extra></extra>",
         )
     )
     apply_dark_plotly_theme(fig, height=370)
-    fig.update_yaxes(title_text="Index Level")
+    fig.update_yaxes(title_text="Index Level", range=[y_low, y_high], autorange=False)
     st.plotly_chart(fig, width="stretch", key="nifty_trend_chart", config={"displayModeBar": False})
     render_chart_caption(
         f"Nifty 50 closing level over the {selected_range} window ({filtered['trade_date'].iloc[0]:%d %b %Y} to {filtered['trade_date'].iloc[-1]:%d %b %Y})."
@@ -174,8 +191,19 @@ def _sector_heatmap_fragment(equities_df: pd.DataFrame) -> None:
         ),
         marker=dict(line=dict(width=1.5, color="#0B0F1A")),
     )
-    apply_dark_plotly_theme(fig, height=430)
-    fig.update_coloraxes(colorbar_title=f"{period} %")
+    apply_dark_plotly_theme(fig, height=460)
+    fig.update_layout(uniformtext=dict(minsize=10, mode="hide"), margin=dict(l=8, r=8, t=18, b=52))
+    fig.update_coloraxes(
+        colorbar=dict(
+            title=f"{period} %",
+            orientation="h",
+            y=-0.12,
+            x=0.5,
+            xanchor="center",
+            thickness=12,
+            len=0.75,
+        )
+    )
     st.plotly_chart(fig, width="stretch", key="sector_heatmap_chart", config={"displayModeBar": False})
     render_chart_caption(
         f"Interactive treemap grouping tracked stocks by sector, colored from red (loss) to green (gain) over {period}."
