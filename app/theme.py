@@ -322,6 +322,10 @@ def inject_global_css() -> None:
         div[data-testid="stHorizontalBlock"] {
             gap: 0.9rem;
         }
+        [data-testid="stPopover"] button {
+            white-space: nowrap !important;
+            min-width: max-content !important;
+        }
         .stTabs [data-baseweb="tab-list"] {
             gap: 8px;
         }

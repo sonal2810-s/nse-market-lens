@@ -181,7 +181,7 @@ def render() -> None:
         ]
     )
 
-    h1, h2, h3, h4 = st.columns([1, 1, 1, 3])
+    h1, h2, h3, h4 = st.columns([1.2, 1.4, 1.5, 1.9])
     with h1:
         render_term_help("Volatility")
     with h2:

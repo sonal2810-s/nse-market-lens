@@ -40,11 +40,15 @@ def _deep_dive_chart_fragment(ticker: str, company: str, df: pd.DataFrame) -> No
             key="deep_dive_chart_type",
         )
     with ctrl2:
-        st.write("**Moving Averages**")
-        c_sma = st.columns(3)
-        show_20 = c_sma[0].checkbox("SMA 20", value=True, key="dd_sma20")
-        show_50 = c_sma[1].checkbox("SMA 50", value=True, key="dd_sma50")
-        show_200 = c_sma[2].checkbox("SMA 200", value=True, key="dd_sma200")
+        selected_smas = st.multiselect(
+            "Moving Averages",
+            options=["SMA 20", "SMA 50", "SMA 200"],
+            default=["SMA 20", "SMA 50", "SMA 200"],
+            key="dd_smas",
+        )
+        show_20 = "SMA 20" in selected_smas
+        show_50 = "SMA 50" in selected_smas
+        show_200 = "SMA 200" in selected_smas
     with ctrl3:
         date_range = st.slider(
             "Date Window",
@@ -279,7 +283,7 @@ def render() -> None:
             sub_muted=f"52W: {meta['low_52w']:,.0f}–{meta['high_52w']:,.0f}",
         )
 
-    hcols = st.columns(5)
+    hcols = st.columns([1.3, 1.1, 1.2, 1.4, 1.1])
     with hcols[0]:
         render_term_help("Sharpe Ratio")
     with hcols[1]:

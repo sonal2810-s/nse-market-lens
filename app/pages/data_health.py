@@ -111,7 +111,15 @@ def render() -> None:
         with st.expander("Full DQ Audit History (Last 50 Checks)", expanded=False):
             display_dq = dq_df[["run_timestamp", "check_name", "status", "failed_rows", "ticker", "details"]].copy()
             display_dq["run_timestamp"] = pd.to_datetime(display_dq["run_timestamp"]).dt.strftime("%Y-%m-%d %H:%M:%S")
-            st.dataframe(display_dq, width="stretch", hide_index=True)
+            st.dataframe(
+                display_dq,
+                width="stretch",
+                hide_index=True,
+                column_config={
+                    "check_name": st.column_config.TextColumn("Check", pinned=True, width="medium"),
+                    "status": st.column_config.TextColumn("Status", width="small"),
+                },
+            )
 
     st.subheader("Recent Ingestion Runs (`raw.ingestion_runs`)")
     if runs_df.empty:
@@ -134,4 +142,9 @@ def render() -> None:
             ],
             width="stretch",
             hide_index=True,
+            column_config={
+                "started_at": st.column_config.TextColumn("Started", pinned=True, width="medium"),
+                "status": st.column_config.TextColumn("Status", width="small"),
+            },
         )
+        st.caption("Tip: Swipe or scroll horizontally to view all columns on narrow screens.")

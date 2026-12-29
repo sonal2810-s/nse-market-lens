@@ -117,7 +117,16 @@ def _compare_fragment(summary_df: pd.DataFrame) -> None:
             "Max Drawdown": comp["max_drawdown"].map(format_pct),
         }
     )
-    st.dataframe(table_df, width="stretch", hide_index=True)
+    st.dataframe(
+        table_df,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "Ticker": st.column_config.TextColumn("Ticker", pinned=True, width="small"),
+            "Company": st.column_config.TextColumn("Company", width="medium"),
+        },
+    )
+    st.caption("Tip: Swipe or scroll horizontally to view all columns on narrow screens.")
 
     # Rolling Correlation
     st.subheader("60-Day Rolling Return Correlation")
@@ -175,7 +184,7 @@ def render() -> None:
         ]
     )
 
-    t1, t2, t3, t4 = st.columns([1, 1, 1, 3])
+    t1, t2, t3, t4 = st.columns([1.4, 1.1, 1.5, 2.0])
     with t1:
         render_term_help("Sharpe Ratio")
     with t2:
