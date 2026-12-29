@@ -177,7 +177,11 @@ def _deep_dive_chart_fragment(ticker: str, company: str, df: pd.DataFrame) -> No
     fig.add_hline(y=70, line_dash="dot", line_color="rgba(239, 68, 68, 0.5)", line_width=1, row=3, col=1)
     fig.add_hline(y=30, line_dash="dot", line_color="rgba(34, 197, 94, 0.5)", line_width=1, row=3, col=1)
 
-    apply_dark_plotly_theme(fig, height=690, title=f"{company} ({ticker}) — Price, Volume & Momentum")
+    chart_title = (
+        f"{company} ({ticker})<br>"
+        "<span style='font-size:12px;color:#94A3B8'>Price, Volume &amp; Momentum</span>"
+    )
+    apply_dark_plotly_theme(fig, height=710, title=chart_title)
     fig.update_layout(xaxis_rangeslider_visible=False)
     fig.update_yaxes(title_text="Price (₹)", row=1, col=1)
     fig.update_yaxes(title_text="Volume", row=2, col=1)
