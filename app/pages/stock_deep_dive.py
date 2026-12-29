@@ -248,7 +248,7 @@ def render() -> None:
             "Ann. Return",
             format_pct(meta["annualized_return"]),
             delta_text=f"1Y: {format_pct(meta['return_1y'])}",
-            delta_val=meta["annualized_return"],
+            delta_val=meta["return_1y"],
         )
     with r1_3:
         render_kpi_card(
@@ -276,8 +276,7 @@ def render() -> None:
         render_kpi_card(
             "Max Drawdown",
             format_pct(meta["max_drawdown"]),
-            delta_text=f"52W: {meta['low_52w']:,.0f}–{meta['high_52w']:,.0f}",
-            delta_val=meta["max_drawdown"],
+            sub_muted=f"52W: {meta['low_52w']:,.0f}–{meta['high_52w']:,.0f}",
         )
 
     hcols = st.columns(5)

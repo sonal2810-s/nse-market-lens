@@ -82,29 +82,30 @@ def render() -> None:
             "Strategy Total Return",
             format_pct(row["strategy_total_return"]),
             delta_text=f"Buy & Hold: {format_pct(row['buy_hold_total_return'])}",
-            delta_val=row["strategy_total_return"],
+            delta_val=row["buy_hold_total_return"],
         )
     with k2:
         render_kpi_card(
             "Strategy CAGR",
             format_pct(row["strategy_cagr"]),
-            delta_text=f"Buy & Hold CAGR: {format_pct(row['buy_hold_cagr'])}",
-            delta_val=row["strategy_cagr"],
+            delta_text=f"Buy & Hold: {format_pct(row['buy_hold_cagr'])}",
+            delta_val=row["buy_hold_cagr"],
         )
     with k3:
         render_kpi_card(
-            "Strategy Max Drawdown",
+            "Max Drawdown",
             format_pct(row["strategy_max_drawdown"]),
-            delta_text=f"Buy & Hold DD: {format_pct(row['buy_hold_max_drawdown'])}",
-            delta_val=row["strategy_max_drawdown"],
+            delta_text=f"Buy & Hold: {format_pct(row['buy_hold_max_drawdown'])}",
+            delta_val=row["buy_hold_max_drawdown"],
         )
     with k4:
         strat_sh = f"{row['strategy_sharpe']:.2f}" if pd.notna(row["strategy_sharpe"]) else "N/A"
         bh_sh = f"{row['buy_hold_sharpe']:.2f}" if pd.notna(row["buy_hold_sharpe"]) else "N/A"
         render_kpi_card(
-            "Trades / Time Invested",
+            "Trades / Invested",
             f"{int(row['total_trades'])} trades · {row['pct_time_in_market'] * 100:.0f}%",
             sub_muted=f"Sharpe: {strat_sh} vs {bh_sh} (B&H)",
+            compact_value=True,
         )
 
     if curve.empty:

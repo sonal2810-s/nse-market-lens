@@ -176,7 +176,11 @@ def inject_global_css() -> None:
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid var(--border-glass);
             border-radius: 16px;
-            padding: 1.05rem 1.2rem;
+            padding: 1.05rem 1.15rem;
+            min-height: 118px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
             transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
             margin-bottom: 0.75rem;
@@ -198,11 +202,15 @@ def inject_global_css() -> None:
         .kpi-value {
             font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: tabular-nums;
-            font-size: clamp(1.35rem, 2vw, 1.75rem);
+            font-size: clamp(1.15rem, 1.8vw, 1.65rem);
             font-weight: 700;
             color: var(--text-primary);
-            line-height: 1.15;
+            line-height: 1.18;
             animation: countReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .kpi-value-compact {
+            font-size: clamp(0.92rem, 1.25vw, 1.18rem);
+            white-space: nowrap;
         }
         .kpi-sub {
             font-family: 'JetBrains Mono', monospace;
@@ -339,11 +347,16 @@ def inject_global_css() -> None:
 
         @media (max-width: 768px) {
             .block-container {
+                padding-top: 2.6rem;
                 padding-left: 0.9rem;
                 padding-right: 0.9rem;
             }
             .glass-card {
+                min-height: auto;
                 padding: 0.85rem 0.95rem;
+            }
+            .kpi-value-compact {
+                white-space: normal;
             }
             .mover-company {
                 max-width: 44vw;
@@ -403,6 +416,7 @@ def render_kpi_card(
     delta_text: str = "",
     delta_val: float | None = None,
     sub_muted: str = "",
+    compact_value: bool = False,
 ) -> None:
     """Render a glassmorphism KPI tile with animated reveal and accessible gain/loss sign."""
     cls = delta_class(delta_val) if delta_text else "muted-text"
@@ -411,11 +425,12 @@ def render_kpi_card(
         if delta_text
         else (f'<div class="kpi-sub muted-text">{html.escape(sub_muted)}</div>' if sub_muted else "")
     )
+    val_cls = "kpi-value kpi-value-compact" if compact_value else "kpi-value"
     st.markdown(
         f"""
         <div class="glass-card">
             <div class="kpi-label">{html.escape(label)}</div>
-            <div class="kpi-value">{html.escape(value)}</div>
+            <div class="{val_cls}">{html.escape(value)}</div>
             {sub_html}
         </div>
         """,

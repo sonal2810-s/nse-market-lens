@@ -55,7 +55,7 @@ def render() -> None:
             else "N/A"
         )
         run_status = str(latest_run["status"]) if latest_run is not None else "UNKNOWN"
-        render_kpi_card("Latest Run", run_time, sub_muted=f"Status: {run_status}")
+        render_kpi_card("Latest Run", run_time, sub_muted=f"Status: {run_status}", compact_value=True)
     with c2:
         upserted = int(latest_run["rows_upserted"]) if latest_run is not None else 0
         succeeded = int(latest_run["tickers_succeeded"]) if latest_run is not None else 0
@@ -64,6 +64,7 @@ def render() -> None:
             "Latest Run Loaded",
             f"{upserted:,} rows",
             sub_muted=f"{succeeded}/{attempted} tickers succeeded",
+            compact_value=True,
         )
     with c3:
         total_rows = int(cov["total_price_rows"]) if cov is not None else 0
@@ -72,6 +73,7 @@ def render() -> None:
             "Raw Warehouse Size",
             f"{total_rows:,} rows",
             sub_muted=f"{total_tickers} tracked symbols",
+            compact_value=True,
         )
     with c4:
         span = (
@@ -79,7 +81,7 @@ def render() -> None:
             if cov is not None and pd.notna(cov["earliest_date"])
             else "N/A"
         )
-        render_kpi_card("Date Coverage", span, sub_muted="Daily OHLCV history")
+        render_kpi_card("Date Coverage", span, sub_muted="Daily OHLCV history", compact_value=True)
 
     st.subheader("Data Quality Checks (`raw.dq_log`)")
     if dq_df.empty:
@@ -95,8 +97,8 @@ def render() -> None:
                 st.markdown(
                     f"""
                     <div class="glass-card">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
-                            <span class="mono" style="font-size:0.82rem; font-weight:600;">{html.escape(row.check_name)}</span>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:6px; margin-bottom:0.45rem;">
+                            <span class="mono" style="font-size:0.78rem; font-weight:600; word-break:break-word;">{html.escape(row.check_name)}</span>
                             {_status_badge_html(row.status)}
                         </div>
                         <div class="mono" style="font-size:1.15rem; font-weight:700;">{int(row.failed_rows)} flagged</div>

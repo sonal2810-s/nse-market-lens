@@ -240,15 +240,14 @@ def render() -> None:
             render_kpi_card(
                 "Daily Change",
                 format_pct(n["daily_change_pct"]),
-                delta_text=f"52W Range: {n['low_52w']:,.0f} – {n['high_52w']:,.0f}",
-                delta_val=n["daily_change_pct"],
+                sub_muted=f"52W Range: {n['low_52w']:,.0f} – {n['high_52w']:,.0f}",
             )
+            st.markdown("<div style='height: 64px'></div>", unsafe_allow_html=True)
         with c3:
             render_kpi_card(
                 "1M Return",
                 format_pct(n["return_1m"]),
-                delta_text="30-day trailing move",
-                delta_val=n["return_1m"],
+                sub_muted="30-day trailing move",
             )
             if spark_30:
                 st.plotly_chart(
@@ -262,7 +261,7 @@ def render() -> None:
                 "1Y Return",
                 format_pct(n["return_1y"]),
                 delta_text=f"CAGR (Full): {format_pct(n['annualized_return'])}",
-                delta_val=n["return_1y"],
+                delta_val=n["annualized_return"],
             )
             if spark_1y:
                 st.plotly_chart(
@@ -281,13 +280,21 @@ def render() -> None:
 
     with col_right:
         st.subheader("Top Gainers & Losers")
-        gainers = equities_df.sort_values("daily_change_pct", ascending=False).head(4)
-        losers = equities_df.sort_values("daily_change_pct", ascending=True).head(4)
+        gainers = (
+            equities_df[equities_df["daily_change_pct"] > 0]
+            .sort_values("daily_change_pct", ascending=False)
+            .head(4)
+        )
+        losers = (
+            equities_df[equities_df["daily_change_pct"] < 0]
+            .sort_values("daily_change_pct", ascending=True)
+            .head(4)
+        )
 
         st.markdown("**Top Gainers**")
-        _render_mover_cards(gainers, "No gainers match the current sector filter.")
+        _render_mover_cards(gainers, "No advancing stocks in this sector today.")
         st.markdown("**Top Losers**")
-        _render_mover_cards(losers, "No losers match the current sector filter.")
+        _render_mover_cards(losers, "No declining stocks in this sector today.")
 
     st.markdown("<div style='height: 0.75rem'></div>", unsafe_allow_html=True)
     _sector_heatmap_fragment(equities_df)
